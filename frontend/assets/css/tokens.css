@@ -1,0 +1,203 @@
+/* IQAMA design tokens. Full documentation: frontend/DESIGN.md.
+   shadcn/ui token vocabulary (background, foreground, card, muted, primary,
+   secondary, accent, ring...) implemented as plain CSS custom properties: the
+   spec asks for HTML/CSS/JS without a frontend framework, so the shadcn React
+   components are not used; their visual language is reproduced here.
+
+   Three layers:
+     1. Primitives  (--teal-*, --gray-*)  raw palette, never used by components
+     2. Semantic    (--primary, --surface, --success...)  what components use
+     3. Component   (--control, --sidebar-width...)  sizes shared by components
+
+   Light and dark values live side by side through light-dark(): the active
+   scheme comes from `color-scheme`, which follows the system unless the user
+   forces one with <html data-theme="light|dark">. */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---------- 1. Primitives ---------- */
+  /* Teal: IQAMA identity (logo). Hue 176, calm and slightly green. */
+  --teal-50: hsl(168 40% 96%);
+  --teal-100: hsl(170 38% 91%);
+  --teal-200: hsl(172 34% 80%);
+  --teal-300: hsl(174 36% 66%);
+  --teal-400: hsl(175 40% 52%);
+  --teal-500: hsl(176 48% 38%);
+  --teal-600: hsl(176 52% 30%);
+  --teal-700: hsl(176 52% 24%);
+  --teal-800: hsl(178 50% 18%);
+  --teal-900: hsl(180 45% 13%);
+  --teal-950: hsl(184 40% 9%);
+
+  /* Neutrals: cool gray tinted toward the brand hue (never pure black/white). */
+  --gray-0: hsl(160 20% 99.5%);
+  --gray-50: hsl(160 14% 97.5%);
+  --gray-100: hsl(165 14% 95%);
+  --gray-200: hsl(168 12% 90%);
+  --gray-300: hsl(170 10% 82%);
+  --gray-400: hsl(175 7% 62%);
+  --gray-500: hsl(185 7% 46%);
+  --gray-600: hsl(188 9% 36%);
+  --gray-700: hsl(190 12% 24%);
+  --gray-800: hsl(190 14% 16%);
+  --gray-850: hsl(190 15% 12.5%);
+  --gray-900: hsl(190 18% 10%);
+  --gray-950: hsl(190 22% 7%);
+
+  /* ---------- 2. Semantic colors ---------- */
+  --background: light-dark(var(--gray-50), var(--gray-950));
+  --foreground: light-dark(hsl(190 24% 11%), hsl(160 15% 93%));
+  --surface: light-dark(var(--gray-0), var(--gray-900));
+  --surface-2: light-dark(var(--gray-100), var(--gray-850));
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: light-dark(var(--gray-0), hsl(190 17% 11.5%));
+  --popover-foreground: var(--foreground);
+
+  --muted: light-dark(var(--gray-100), hsl(190 14% 15%));
+  --muted-foreground: light-dark(var(--gray-600), hsl(170 8% 66%));
+  --subtle-foreground: light-dark(var(--gray-500), hsl(170 6% 56%));
+
+  --border: light-dark(var(--gray-200), hsl(190 12% 19%));
+  --border-strong: light-dark(var(--gray-300), hsl(190 12% 26%));
+  --input: light-dark(var(--gray-300), hsl(190 12% 25%));
+  --ring: light-dark(var(--teal-500), hsl(176 45% 55%));
+
+  /* Primary: the single brand accent (CTAs, selection, active nav). */
+  --primary: light-dark(var(--teal-700), hsl(176 42% 52%));
+  --primary-hover: light-dark(var(--teal-800), hsl(176 42% 58%));
+  --primary-foreground: light-dark(hsl(160 30% 98%), var(--teal-950));
+  --primary-soft: light-dark(var(--teal-50), hsl(176 35% 15%));
+  --primary-soft-foreground: light-dark(var(--teal-800), hsl(176 45% 76%));
+
+  /* Secondary: neutral filled actions. */
+  --secondary: var(--muted);
+  --secondary-hover: light-dark(var(--gray-200), hsl(190 13% 19%));
+  --secondary-foreground: var(--foreground);
+
+  /* Accent (shadcn meaning): the quiet highlight behind hovered or focused
+     items in menus, nav and lists. Not a second brand color. */
+  --accent: light-dark(hsl(168 22% 93%), hsl(185 16% 16%));
+  --accent-foreground: var(--foreground);
+
+  /* Status colors: meaning only (badges, alerts, validation), never decoration. */
+  --success: light-dark(hsl(152 52% 28%), hsl(150 45% 60%));
+  --success-soft: light-dark(hsl(150 45% 93%), hsl(150 35% 13%));
+  --warning: light-dark(hsl(32 85% 32%), hsl(38 80% 62%));
+  --warning-soft: light-dark(hsl(40 90% 93%), hsl(36 50% 13%));
+  --danger: light-dark(hsl(358 62% 44%), hsl(358 70% 66%));
+  --danger-soft: light-dark(hsl(358 75% 96%), hsl(358 40% 15%));
+  --danger-foreground: light-dark(hsl(0 0% 99%), hsl(358 40% 10%));
+  --info: light-dark(hsl(205 62% 36%), hsl(205 70% 66%));
+  --info-soft: light-dark(hsl(205 70% 95%), hsl(205 40% 14%));
+  --neutral-soft: var(--muted);
+  --destructive: var(--danger);
+
+  --overlay: light-dark(hsl(190 30% 8% / 0.45), hsl(190 40% 3% / 0.65));
+
+  /* Shadows are tinted toward the brand hue, never pure black. */
+  --shadow-tint: light-dark(hsl(176 30% 15%), hsl(190 40% 2%));
+  --shadow-xs: 0 1px 1px color-mix(in srgb, var(--shadow-tint) 4%, transparent);
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--shadow-tint) 7%, transparent);
+  --shadow-md: 0 4px 14px -4px color-mix(in srgb, var(--shadow-tint) 13%, transparent),
+    0 2px 4px -2px color-mix(in srgb, var(--shadow-tint) 7%, transparent);
+  --shadow-lg: 0 24px 48px -16px color-mix(in srgb, var(--shadow-tint) 26%, transparent);
+
+  /* Select chevron: a data URI cannot read currentColor, so one mid-gray
+     that reads on both themes. */
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23849593' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  /* ---------- Typography ---------- */
+  --font-sans: "Geist", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-xs: 0.75rem;     /* 12px  meta, badges */
+  --text-sm: 0.875rem;    /* 14px  UI text, labels */
+  --text-base: 1rem;      /* 16px  body */
+  --text-lg: 1.125rem;    /* 18px  card titles */
+  --text-xl: 1.25rem;     /* 20px */
+  --text-2xl: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);  /* 22-26px stat values */
+  --text-3xl: clamp(1.625rem, 1.35rem + 1.1vw, 2.125rem); /* 26-34px page titles */
+  --text-4xl: clamp(2.125rem, 1.6rem + 2.2vw, 3.25rem);   /* 34-52px landing hero */
+  --weight-regular: 400;
+  --weight-medium: 520;
+  --weight-semibold: 600;
+  --weight-bold: 660;
+  --leading-tight: 1.15;
+  --leading-snug: 1.35;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.7;
+  --tracking-tight: -0.015em;
+
+  /* ---------- Spacing (4px base) ---------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* ---------- Radius ----------
+     Rule: badges/pills full, small inner parts 6px, controls 8px,
+     cards/dialogs/menus 12px, sheets 16px on the open edge only. */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 999px;
+
+  /* ---------- Component sizes ----------
+     44px = minimum comfortable touch target. */
+  --control-sm: 2.25rem;
+  --control: 2.75rem;
+  --control-lg: 3rem;
+  --icon-sm: 0.875rem;
+  --icon: 1.05rem;
+  --icon-lg: 1.25rem;
+
+  --sidebar-width: 16.5rem;
+  --header-height: 3.75rem;
+  --content-max: 76rem;
+  --prose-max: 68ch;
+
+  /* ---------- Motion ----------
+     Motion is feedback or state change, never decoration. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 120ms;
+  --duration: 160ms;
+  --duration-slow: 240ms;
+
+  /* ---------- Layers ---------- */
+  --z-header: 20;
+  --z-dropdown: 30;
+  --z-sheet: 40;
+  --z-dialog: 50;
+  --z-toast: 60;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* Arabic: the Arabic face leads, larger line height for diacritics,
+   no negative tracking (it breaks letter joining). */
+:root[lang="ar"] {
+  --font-sans: "IBM Plex Sans Arabic", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --leading-normal: 1.7;
+  --leading-relaxed: 1.85;
+  --tracking-tight: 0;
+}
+
+/* Well-being scope: calmer surface, softer contrast on secondary text,
+   longer line height and slower motion. Same brand, quieter voice. */
+[data-service="wellbeing"] {
+  --background: light-dark(hsl(165 18% 97%), hsl(188 20% 7.5%));
+  --border: light-dark(hsl(168 14% 89%), hsl(188 12% 17%));
+  --duration: var(--duration-slow);
+  background: var(--background);
+  line-height: var(--leading-relaxed);
+}

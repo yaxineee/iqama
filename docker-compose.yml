@@ -1,0 +1,83 @@
+# IQAMA: full platform with Docker Compose (build context = repository root).
+#   cp .env.example .env   # then put real random secrets in .env
+#   docker compose up --build
+# Each business service has its own container, its own SQLite file in its own
+# named volume, and registers itself in the registry under its Compose DNS name.
+
+x-service: &service
+  env_file: .env
+  environment: &service-env
+    REGISTRY_URL: http://registry:8000
+    SERVICE_PORT: "8000"
+    DJANGO_DEBUG: "false"
+  restart: unless-stopped
+  depends_on:
+    registry:
+      condition: service_healthy
+
+services:
+  registry:
+    build: { context: ., dockerfile: registry-service/Dockerfile }
+    env_file: .env
+    environment: { DJANGO_DEBUG: "false" }
+    volumes: [registry-data:/data]
+    restart: unless-stopped
+
+  identity:
+    <<: *service
+    build: { context: ., dockerfile: services/identity-service/Dockerfile }
+    environment: { <<: *service-env, SERVICE_HOST: identity, SERVICE_BASE_URL: "http://identity:8000" }
+    volumes: [identity-data:/data]
+
+  marketplace:
+    <<: *service
+    build: { context: ., dockerfile: services/marketplace-service/Dockerfile }
+    environment: { <<: *service-env, SERVICE_HOST: marketplace, SERVICE_BASE_URL: "http://marketplace:8000" }
+    volumes: [marketplace-data:/data]
+
+  jobs:
+    <<: *service
+    build: { context: ., dockerfile: services/jobs-service/Dockerfile }
+    environment: { <<: *service-env, SERVICE_HOST: jobs, SERVICE_BASE_URL: "http://jobs:8000" }
+    volumes: [jobs-data:/data]
+
+  lost-found:
+    <<: *service
+    build: { context: ., dockerfile: services/lost-found-service/Dockerfile }
+    environment: { <<: *service-env, SERVICE_HOST: lost-found, SERVICE_BASE_URL: "http://lost-found:8000" }
+    volumes: [lost-found-data:/data]
+
+  mental-health:
+    <<: *service
+    build: { context: ., dockerfile: services/mental-health-service/Dockerfile }
+    environment: { <<: *service-env, SERVICE_HOST: mental-health, SERVICE_BASE_URL: "http://mental-health:8000" }
+    volumes: [mental-health-data:/data]
+
+  residence:
+    <<: *service
+    build: { context: ., dockerfile: services/residence-service/Dockerfile }
+    environment: { <<: *service-env, SERVICE_HOST: residence, SERVICE_BASE_URL: "http://residence:8000" }
+    volumes: [residence-data:/data]
+
+  events:
+    <<: *service
+    build: { context: ., dockerfile: services/events-service/Dockerfile }
+    environment: { <<: *service-env, SERVICE_HOST: events, SERVICE_BASE_URL: "http://events:8000" }
+    volumes: [events-data:/data]
+
+  gateway:
+    <<: *service
+    build: { context: ., dockerfile: api-gateway/Dockerfile }
+    environment: { <<: *service-env, FRONTEND_DIR: /frontend }
+    volumes: [./frontend:/frontend:ro]
+    ports: ["8000:8000"]
+
+volumes:
+  registry-data:
+  identity-data:
+  marketplace-data:
+  jobs-data:
+  lost-found-data:
+  mental-health-data:
+  residence-data:
+  events-data:
